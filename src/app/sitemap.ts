@@ -3,13 +3,15 @@ import { headers } from 'next/headers';
 import { detectSiteKey } from '@/lib/site';
 import { sql } from '@/lib/db';
 import { LOCALES } from '@/lib/i18n';
-import { hreflangCode, GLOBAL_SITE_URL, CHINA_SITE_URL } from '@/lib/seo';
+import { hreflangCode, GLOBAL_SITE_URL, CHINA_SITE_URL, NOINDEX_LOCALES } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
 function languageAlternates(path: string, includeVn: boolean) {
   const languages: Record<string, string> = {};
   for (const locale of LOCALES) {
+    // 与页面 hreflang 保持一致：noindex 语言不进入 sitemap alternates
+    if (NOINDEX_LOCALES.has(locale)) continue;
     if (locale === 'vn' && !includeVn) continue;
     languages[hreflangCode(locale)] = `${GLOBAL_SITE_URL}/${locale}${path}`;
   }

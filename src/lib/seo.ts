@@ -52,6 +52,8 @@ export function buildAlternates(opts: {
 
   const languages: Record<string, string> = {};
   for (const l of LOCALES) {
+    // noindex 语言版本不能出现在 hreflang 中，否则 Google 判定为无效 alternate
+    if (NOINDEX_LOCALES.has(l)) continue;
     if (l === 'vn' && !includeVn) continue;
     languages[hreflangCode(l)] = localeUrl(l, path);
   }

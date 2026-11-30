@@ -416,8 +416,40 @@ export default async function ProductsPage({ params }: { params: Promise<{ local
   const categories = dbData ? dbData.categories : (fallbackProducts as any);
   const activeCategoryKeys = dbData ? dbData.categoryKeys : (categoryKeys as unknown as string[]);
 
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://xiuyuknit.com').replace(/\/$/, '');
+  const collectionLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: t('title'),
+    description: t('subtitle'),
+    url: `${baseUrl}/${locale}/products`,
+    inLanguage: locale,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: activeCategoryKeys.length,
+      itemListElement: activeCategoryKeys.map((key, index) => {
+        const cat = categories[key];
+        const name = cat.categoryName
+          ? (localizeText(cat.categoryName, locale) || key)
+          : key;
+        return {
+          '@type': 'ListItem',
+          position: index + 1,
+          name,
+          ...(cat.categorySlug
+            ? { url: `${baseUrl}/${locale}/products/category/${cat.categorySlug}` }
+            : {}),
+        };
+      }),
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionLd) }}
+      />
       <section className="hero-gradient pt-32 pb-20 knit-texture">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
           <h1 className="text-4xl sm:text-5xl font-bold mb-4">{t('title')}</h1>

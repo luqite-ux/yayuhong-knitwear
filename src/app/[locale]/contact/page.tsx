@@ -12,11 +12,40 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const siteKey = await getCurrentSiteKey();
   
   return {
-    title: t('title') + ' - Xiuyu Knitwear',
+    title: `${t('title')} - Xiuyu Knitwear Sweater OEM Factory`,
     description: t('subtitle'),
     alternates: buildAlternates({ locale, path: '/contact', siteKey }),
   };
 }
+
+const CONTACT_PAGE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'ContactPage',
+  name: 'Contact Xiuyu Knitwear',
+  description:
+    'Contact Xiuyu Knitwear for custom sweater and knitwear OEM/ODM inquiries. Factory in Chenghai, Shantou, Guangdong, China. MOQ 50 pcs, 7-day sampling.',
+  mainEntity: {
+    '@type': 'Organization',
+    name: 'Xiuyu Knitwear',
+    url: 'https://xiuyuknit.com/en',
+    email: 'info@xiuyuknit.com',
+    telephone: '+86-138-2965-9110',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'No.30, Guanshan Nanxiang Road, Chenghua, Chenghai',
+      addressLocality: 'Shantou',
+      addressRegion: 'Guangdong',
+      addressCountry: 'CN',
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      telephone: '+86-138-2965-9110',
+      email: 'info@xiuyuknit.com',
+      availableLanguage: ['en', 'zh', 'vi'],
+    },
+  },
+};
 
 export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -26,6 +55,10 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(CONTACT_PAGE_SCHEMA) }}
+      />
       {/* Page Header */}
       <section className="hero-gradient pt-32 pb-20 knit-texture">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">

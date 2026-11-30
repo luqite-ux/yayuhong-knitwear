@@ -59,7 +59,7 @@ export default async function ArticleDetailPage({
 
   const rows = await sql`
     select slug, title, excerpt, content_html, meta_description, cover_url,
-           supporting_keywords, faq_schema, article_schema, published_at, locale as article_locale
+           supporting_keywords, faq_schema, article_schema, published_at, updated_at, locale as article_locale
     from content_articles
     where slug = ${slug} and status = 'published'
       and sites && array['global', ${siteKey}]::text[]
@@ -79,6 +79,7 @@ export default async function ArticleDetailPage({
     faq_schema: unknown;
     article_schema: unknown;
     published_at: string;
+    updated_at: string | null;
     article_locale: string;
   };
 
@@ -90,6 +91,20 @@ export default async function ArticleDetailPage({
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: title,
+    // 文章富媒体结果必需的发布时间字段
+    ...(a.published_at ? { datePublished: a.published_at } : {}),
+    ...(a.updated_at || a.published_at ? { dateModified: a.updated_at || a.published_at } : {}),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `${baseUrl}/${locale}/articles/${slug}`,
+    },
+    ...(a.cover_url ? { image: [a.cover_url] } : {}),
+    author: { '@type': 'Organization', name: 'Xiuyu Knitwear', url: `${baseUrl}/en` },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Xiuyu Knitwear',
+      logo: { '@type': 'ImageObject', url: `${baseUrl}/images/logo/logo-new.jpg` },
+    },
     ...(a.article_schema as object),
   };
 

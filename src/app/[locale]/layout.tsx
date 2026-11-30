@@ -5,6 +5,7 @@ import { routing } from '@/i18n/routing';
 import { isRTL } from '@/lib/i18n';
 import { zhText, localizedKeywords } from '@/lib/zh-hant';
 import { getCurrentSiteKey } from '@/lib/site';
+import { sql } from '@/lib/db';
 import { getChinaSeoConfig, getChinaSeoMetas } from '@/lib/china-seo';
 import { robotsForLocale } from '@/lib/seo';
 import Header from '@/components/Header';
@@ -111,6 +112,36 @@ const ORGANIZATION_SCHEMA = {
   logo: 'https://xiuyuknit.com/images/logo/logo-new.jpg',
   description:
     'Knitwear OEM/ODM manufacturer in Chenghai, Shantou, China. 20 years of sweater manufacturing for global brands, MOQ 50 pcs, 7-day sampling.',
+  slogan: 'Knitwear OEM/ODM factory with 20 years of sweater manufacturing experience',
+  // 人员规模取自公司公开资料（11-50 人）
+  numberOfEmployees: { '@type': 'QuantitativeValue', minValue: 11, maxValue: 50 },
+  areaServed: [
+    { '@type': 'Place', name: 'Worldwide' },
+    { '@type': 'Country', name: 'United States' },
+    { '@type': 'Country', name: 'United Kingdom' },
+    { '@type': 'Country', name: 'Germany' },
+    { '@type': 'Country', name: 'France' },
+    { '@type': 'Country', name: 'Spain' },
+    { '@type': 'Country', name: 'Japan' },
+    { '@type': 'Country', name: 'South Korea' },
+    { '@type': 'Country', name: 'Vietnam' },
+    { '@type': 'Country', name: 'United Arab Emirates' },
+    { '@type': 'Country', name: 'Saudi Arabia' },
+  ],
+  knowsAbout: [
+    'custom knitwear manufacturing',
+    'sweater OEM',
+    'sweater ODM',
+    'knitwear OEM',
+    'low MOQ sweater production',
+    'fast fashion knitwear',
+    'intarsia jacquard knitting',
+    'cable knit sweaters',
+    'loungewear manufacturing',
+    'kids knitwear manufacturing',
+    'pet apparel manufacturing',
+    'knit accessories',
+  ],
   address: {
     '@type': 'PostalAddress',
     streetAddress: 'No.30, Guanshan Nanxiang Road, Chenghua, Chenghai',
@@ -123,6 +154,7 @@ const ORGANIZATION_SCHEMA = {
       '@type': 'ContactPoint',
       telephone: '+86-138-2965-9110',
       contactType: 'sales',
+      email: 'info@xiuyuknit.com',
       availableLanguage: ['en', 'zh', 'vi'],
     },
   ],
@@ -157,6 +189,25 @@ export default async function LocaleLayout({
   const isChina = siteKey === 'china';
   const htmlLang = locale === 'zh' ? 'zh-Hans' : locale === 'zh-TW' ? 'zh-Hant' : locale;
 
+  // 从站点资料读取社交主页，用于 Organization.sameAs 实体一致性（AI 引擎核验）
+  let sameAs: string[] = [];
+  if (!isChina) {
+    try {
+      const profileRows = await sql`
+        select social_links from site_profile order by created_at limit 1
+      `;
+      const links = (profileRows[0]?.social_links ?? {}) as Record<string, unknown>;
+      sameAs = Object.values(links).filter(
+        (v): v is string => typeof v === 'string' && /^https?:\/\//.test(v),
+      );
+    } catch {
+      sameAs = [];
+    }
+  }
+  const organizationSchema = sameAs.length > 0
+    ? { ...ORGANIZATION_SCHEMA, sameAs }
+    : ORGANIZATION_SCHEMA;
+
   return (
     <html lang={htmlLang} dir={dir} suppressHydrationWarning>
       <body className={`min-h-screen flex flex-col ${isChina ? 'bg-white' : 'bg-[var(--color-cream)]'}`}>
@@ -164,7 +215,7 @@ export default async function LocaleLayout({
           <>
             <script
               type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_SCHEMA) }}
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
             />
             <script
               type="application/ld+json"

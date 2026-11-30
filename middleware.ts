@@ -10,6 +10,15 @@ export default function middleware(request: NextRequest) {
   const siteKey = detectSiteKey(host);
   const { pathname } = request.nextUrl;
 
+  // www 统一 301 到非 www，避免双主机重复内容（canonical 指向非 www）
+  if (host.startsWith('www.')) {
+    const url = request.nextUrl.clone();
+    url.host = host.slice(4);
+    url.port = '';
+    url.protocol = 'https:';
+    return NextResponse.redirect(url, 301);
+  }
+
   // 跳过：静态资源、api、admin、_next、_vercel 等
   if (
     pathname.startsWith('/_next') ||
