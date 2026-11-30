@@ -43,37 +43,55 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ inquiries: deepParseJson(inquiries), stats });
 }
 
-// 状态变更
+// 状态变更或标记已读
 export async function PATCH(req: NextRequest) {
   const ok = await requireAdmin(req);
   if (!ok) return NextResponse.json({ error: '未登录' }, { status: 401 });
 
   try {
     const body = await req.json();
-    const { id, status, note } = body as { id: string; status: string; note?: string };
+    const { id, status, note, is_read } = body as {
+      id: string;
+      status?: string;
+      note?: string;
+      is_read?: boolean;
+    };
 
-    if (!id || !VALID_STATUSES.includes(status)) {
+    if (!id || (status === undefined && typeof is_read !== 'boolean')) {
+      return NextResponse.json({ error: '无效参数' }, { status: 400 });
+    }
+    if (status !== undefined && !VALID_STATUSES.includes(status)) {
       return NextResponse.json({ error: '无效参数' }, { status: 400 });
     }
 
-    // 查旧状态
     const old = await sql`select status from inquiries where id = ${id}`;
     if (old.length === 0) {
       return NextResponse.json({ error: '询盘不存在' }, { status: 404 });
     }
 
-    await sql`
-      update inquiries set status = ${status}, updated_at = now()
-      where id = ${id}
-    `;
+    if (typeof is_read === 'boolean') {
+      await sql`
+        update inquiries set is_read = ${is_read}, updated_at = now()
+        where id = ${id}
+      `;
+      await logAudit('admin', 'inquiry_read', id, { is_read });
+    }
 
-    // 写跟进记录
-    await sql`
-      insert into inquiry_follow_ups (inquiry_id, action, content, status_before, status_after, created_by)
-      values (${id}, 'status_change', ${note || ''}, ${old[0].status}, ${status}, 'admin')
-    `;
+    if (status !== undefined) {
+      await sql`
+        update inquiries set status = ${status}, is_read = true, updated_at = now()
+        where id = ${id}
+      `;
 
-    await logAudit('admin', 'inquiry_status', id, { from: old[0].status, to: status });
+      // 写跟进记录
+      await sql`
+        insert into inquiry_follow_ups (inquiry_id, action, content, status_before, status_after, created_by)
+        values (${id}, 'status_change', ${note || ''}, ${old[0].status}, ${status}, 'admin')
+      `;
+
+      await logAudit('admin', 'inquiry_status', id, { from: old[0].status, to: status });
+    }
+
     return NextResponse.json({ ok: true });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

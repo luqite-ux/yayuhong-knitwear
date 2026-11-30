@@ -93,6 +93,11 @@ export default function InquiriesManager({
     setSelected(inq);
     setFollowUps([]);
     loadFollowUps(inq.id);
+    void fetch('/api/admin/inquiries', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: inq.id, is_read: true }),
+    }).catch(() => {});
   }
 
   async function changeStatus(newStatus: string) {
