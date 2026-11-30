@@ -5,7 +5,7 @@ import { routing } from '@/i18n/routing';
 import { isRTL } from '@/lib/i18n';
 import { zhText, localizedKeywords } from '@/lib/zh-hant';
 import { getCurrentSiteKey } from '@/lib/site';
-import { sql } from '@/lib/db';
+import { sql, deepParseJson } from '@/lib/db';
 import { getChinaSeoConfig, getChinaSeoMetas } from '@/lib/china-seo';
 import { robotsForLocale } from '@/lib/seo';
 import Header from '@/components/Header';
@@ -196,7 +196,9 @@ export default async function LocaleLayout({
       const profileRows = await sql`
         select social_links from site_profile order by created_at limit 1
       `;
-      const links = (profileRows[0]?.social_links ?? {}) as Record<string, unknown>;
+      // jsonb 可能以字符串返回，需先解析，否则 Object.values 会按字符拆分
+      const parsedRows = deepParseJson(profileRows) as Array<{ social_links?: Record<string, unknown> }>;
+      const links = parsedRows[0]?.social_links ?? {};
       sameAs = Object.values(links).filter(
         (v): v is string => typeof v === 'string' && /^https?:\/\//.test(v),
       );
