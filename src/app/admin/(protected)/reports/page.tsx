@@ -1,12 +1,25 @@
 import { sql, deepParseJson } from '@/lib/db';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
-function monthLabel(m: unknown): string {
-  if (!m) return '未知月份';
+function toDate(m: unknown): Date | null {
+  if (!m) return null;
   const d = m instanceof Date ? m : new Date(String(m));
-  if (Number.isNaN(d.getTime())) return String(m);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function monthLabel(m: unknown): string {
+  const d = toDate(m);
+  if (!d) return m ? String(m) : '未知月份';
   return d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long' });
+}
+
+/** 路由用的 YYYY-MM */
+function monthKey(m: unknown): string | null {
+  const d = toDate(m);
+  if (!d) return null;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
 export default async function ReportsPage() {
@@ -44,13 +57,23 @@ export default async function ReportsPage() {
                 <span>GA4 浏览：{String(s.totalPageviews ?? '—')}</span>
                 <span>发布文章：{String(s.articlesPublished ?? '—')}</span>
               </div>
-              {r.html_url ? (
-                <a href={r.html_url} target="_blank" rel="noopener" className="inline-block text-sm text-blue-600 hover:underline mt-3">
-                  查看报告 →
-                </a>
-              ) : (
-                <p className="text-xs text-gray-400 mt-3">报告文件未生成（对象存储上传失败）</p>
-              )}
+              {(() => {
+                const key = monthKey(r.month);
+                return (
+                  <div className="flex items-center gap-4 mt-3">
+                    {key && (
+                      <Link href={`/admin/reports/${key}`} className="text-sm text-blue-600 hover:underline">
+                        查看报告 →
+                      </Link>
+                    )}
+                    {r.html_url && (
+                      <a href={r.html_url} target="_blank" rel="noopener" className="text-xs text-gray-500 hover:underline">
+                        HTML 文件
+                      </a>
+                    )}
+                  </div>
+                );
+              })()}
               {r.error && <p className="text-sm text-red-500 mt-2">{r.error}</p>}
               {r.notified_at instanceof Date && (
                 <p className="text-xs text-gray-400 mt-2">通知于 {r.notified_at.toLocaleString('zh-CN')}</p>
