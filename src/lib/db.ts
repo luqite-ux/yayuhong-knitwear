@@ -24,6 +24,10 @@ function getSql() {
  */
 export function deepParseJson(val: unknown): unknown {
   if (val === null || val === undefined) return val;
+  // 驱动会把 date/timestamp 解析成 Date 对象，Date 没有可枚举属性，
+  // 若按普通对象遍历会被清空成 {}，导致页面出现 Invalid Date。
+  if (val instanceof Date) return val;
+  if (Buffer.isBuffer(val) || val instanceof Uint8Array) return val;
   if (typeof val === 'string') {
     const trimmed = val.trim();
     if (

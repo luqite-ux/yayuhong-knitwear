@@ -583,7 +583,10 @@ export async function generateMonthlyReport(triggeredBy: string): Promise<void> 
 
   try {
     const now = new Date();
-    const month = `${now.getFullYear()}-${String(now.getMonth()).padStart(2, '0')}`;
+    // 月报统计的是「上一个月」。getMonth() 是从 0 开始，直接用它会在 1 月得到 "00"，
+    // 写入 date 列直接报错，所以显式回退一个月再取年月。
+    const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const month = `${prevMonth.getFullYear()}-${String(prevMonth.getMonth() + 1).padStart(2, '0')}`;
 
     // 收集数据
     const gscMetrics = await sql`select * from seo_daily_metrics where date >= date_trunc('month', now() - interval '1 month') and date < date_trunc('month', now()) order by date`;
