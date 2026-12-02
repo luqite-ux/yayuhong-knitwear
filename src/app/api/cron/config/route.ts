@@ -35,6 +35,11 @@ export async function POST(req: NextRequest) {
       if (!Number.isInteger(n) || n < 0 || n > 60) {
         return NextResponse.json({ error: 'monthly_articles 必须是 0-60 的整数' }, { status: 400 });
       }
+      // 自动迁移：生产环境可能还有 0-20 的旧 check，先扩到 0-60
+      try {
+        await sql`alter table seo_config drop constraint if exists seo_config_monthly_articles_check`;
+        await sql`alter table seo_config add constraint seo_config_monthly_articles_check check (monthly_articles between 0 and 60)`;
+      } catch { /* 已有或失败不阻塞 */ }
       await sql`update seo_config set monthly_articles = ${n}, updated_at = now()`;
     }
     if (body.enabled !== undefined) {
