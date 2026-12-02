@@ -38,6 +38,19 @@ function fmtDate(v: unknown): string {
   return d.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' });
 }
 
+// 询盘来源：优先 utm_source，其次 referrer 域名，都没有记为「直接」
+function sourceLabel(i: Inquiry): string {
+  if (i.utm_source) return i.utm_source;
+  if (i.referrer) {
+    try {
+      return new URL(i.referrer).hostname.replace(/^www\./, '');
+    } catch {
+      return 'referrer';
+    }
+  }
+  return '直接';
+}
+
 interface StatItem {
   status: string;
   count: number;
@@ -207,6 +220,7 @@ Xiuyu Knitwear`;
                 <th className="py-2 px-3">电话/WhatsApp</th>
                 <th className="py-2 px-3">公司</th>
                 <th className="py-2 px-3">主题</th>
+                <th className="py-2 px-3">来源</th>
                 <th className="py-2 px-3">时间</th>
                 <th className="py-2 px-3">状态</th>
                 <th className="py-2 px-3">操作</th>
@@ -233,6 +247,9 @@ Xiuyu Knitwear`;
                   </td>
                   <td className="py-2 px-3 text-gray-600">{i.company || '—'}</td>
                   <td className="py-2 px-3 text-gray-600 max-w-xs truncate">{i.subject || '—'}</td>
+                  <td className="py-2 px-3">
+                    <span className="text-xs text-gray-500">{sourceLabel(i)}</span>
+                  </td>
                   <td className="py-2 px-3 text-gray-400 text-xs">
                     {fmtDate(i.created_at)}
                   </td>

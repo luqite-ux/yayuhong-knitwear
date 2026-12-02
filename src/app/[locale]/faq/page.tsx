@@ -71,11 +71,101 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
     };
   }).filter(f => f.question && f.answer);
 
+  // 采购高频技术问答（仅英文版），覆盖买家询盘中反复出现的规格问题
+  const buyerFaqsEn = [
+    {
+      id: 'buyer-yarn',
+      category: 'Products & Quality',
+      question: 'What yarn compositions can you produce?',
+      answer:
+        'We work with 100% acrylic, 100% cotton, acrylic/cotton blends, acrylic/wool 30/70, wool blends and viscose blends. Yarn is selected according to your target price, hand feel and required warmth.',
+    },
+    {
+      id: 'buyer-gauge',
+      category: 'Products & Quality',
+      question: 'Which knit gauges are available?',
+      answer:
+        'We run computerized flat knitting machines in 3GG, 5GG, 7GG and 12GG. 3GG and 5GG suit chunky winter styles, 7GG is the most common mid-weight gauge, and 12GG is used for fine lightweight knitwear.',
+    },
+    {
+      id: 'buyer-weight',
+      category: 'Products & Quality',
+      question: 'What is the typical unit weight of your sweaters?',
+      answer:
+        'Finished weight ranges from about 150 g for fine 12GG lightweight pieces up to 450 g for chunky 3GG styles, depending on yarn, gauge and size.',
+    },
+    {
+      id: 'buyer-size',
+      category: 'Products & Quality',
+      question: 'What size range can you produce?',
+      answer:
+        'Standard sizes run from XS to 3XL. We can also produce strictly to your own measurement chart and grading rules.',
+    },
+    {
+      id: 'buyer-colours',
+      category: 'Products & Quality',
+      question: 'How many colours can a jacquard pattern use?',
+      answer:
+        'Up to 6 colours per jacquard pattern on 12GG, and more colours are possible on coarser 5GG and 7GG machines. Solid colours are matched to Pantone references.',
+    },
+    {
+      id: 'buyer-shrinkage',
+      category: 'Products & Quality',
+      question: 'What shrinkage should we expect after washing?',
+      answer:
+        'All knitwear is pre-wash finished. Shrinkage is controlled within 5% after the first wash when care instructions are followed.',
+    },
+    {
+      id: 'buyer-carton',
+      category: 'Payment & Shipping',
+      question: 'What is the standard carton packing?',
+      answer:
+        'Standard packing is 1 piece per polybag and 20 to 30 pieces per carton. Mixed sizes and colours per carton can be arranged, and carton marks can follow your requirements.',
+    },
+    {
+      id: 'buyer-moq',
+      category: 'Order & MOQ',
+      question: 'What is your minimum order quantity?',
+      answer:
+        'MOQ is 50 pieces per style per colour. Small trial orders are accepted so buyers can check quality before placing a bulk order.',
+    },
+    {
+      id: 'buyer-sampling',
+      category: 'Sampling & Lead Time',
+      question: 'How long does sampling take?',
+      answer:
+        'Sampling takes about 7 days after artwork, yarn and size details are confirmed. Sample cost is refundable against the bulk order.',
+    },
+    {
+      id: 'buyer-leadtime',
+      category: 'Sampling & Lead Time',
+      question: 'What is the bulk production lead time?',
+      answer:
+        'Bulk production takes 25 to 35 days after sample approval, depending on quantity, gauge and the number of colours.',
+    },
+    {
+      id: 'buyer-labels',
+      category: 'Cooperation & Service',
+      question: 'Can you supply custom labels and packaging?',
+      answer:
+        'Yes. Woven neck labels, printed care labels, hangtags, polybags and custom cartons are all supported and can be produced to your brand specification.',
+    },
+    {
+      id: 'buyer-stock',
+      category: 'Order & MOQ',
+      question: 'Do you offer ready stock or only custom production?',
+      answer:
+        'Our core business is custom OEM/ODM production. Limited ready stock is available seasonally and changes quickly, so please advise which styles you need and we will confirm current availability.',
+    },
+  ];
+
+  const displayFaqs = locale === 'en' ? [...faqs, ...buyerFaqsEn] : faqs;
+
   // FAQPage JSON-LD
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faqs.map(f => ({
+    mainEntity: displayFaqs.map(f => ({
       '@type': 'Question',
       name: f.question,
       acceptedAnswer: {
@@ -214,12 +304,12 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: st
       {/* FAQ Section */}
       <section className="py-20 bg-[var(--color-cream)] knit-texture">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          {faqs.length === 0 ? (
+          {displayFaqs.length === 0 ? (
             <div className="text-center py-20 text-[var(--color-text-muted)]">
               {t('empty')}
             </div>
           ) : (
-            <FaqAccordion faqs={faqs} />
+            <FaqAccordion faqs={displayFaqs} />
           )}
         </div>
       </section>

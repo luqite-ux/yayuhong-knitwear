@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   if (status && VALID_STATUSES.includes(status)) {
     inquiries = await sql`
       select id, name, email, phone, whatsapp, company, subject, message, locale, ip,
-             status, source, admin_note, country, created_at
+             status, source, admin_note, country, created_at, referrer, utm_source, utm_medium, utm_campaign
       from inquiries
       where status = ${status}
       order by created_at desc
@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
   } else {
     inquiries = await sql`
       select id, name, email, phone, whatsapp, company, subject, message, locale, ip,
-             status, source, admin_note, country, created_at
+             status, source, admin_note, country, created_at, referrer, utm_source, utm_medium, utm_campaign
       from inquiries
       order by created_at desc
       limit 200

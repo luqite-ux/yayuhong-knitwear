@@ -15,8 +15,7 @@ export default function ContactForm() {
   const [captchaUrl, setCaptchaUrl] = useState('/api/public/captcha');
 
   const [form, setForm] = useState({
-    name: '', company: '', email: '', phone: '',
-    subject: '', message: '',
+    name: '', email: '', subject: '', message: '',
   });
 
   const set = (field: string, value: string) => setForm((p) => ({ ...p, [field]: value }));
@@ -104,19 +103,6 @@ export default function ContactForm() {
 
         <div>
           <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-2">
-            {t('company')}
-          </label>
-          <input
-            type="text"
-            className="form-input"
-            value={form.company}
-            onChange={(e) => set('company', e.target.value)}
-            placeholder={zhOrEn(locale, '请输入公司名称', '請輸入公司名稱', 'Company name')}
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-2">
             {t('email')} *
           </label>
           <input
@@ -126,19 +112,6 @@ export default function ContactForm() {
             value={form.email}
             onChange={(e) => set('email', e.target.value)}
             placeholder={zhOrEn(locale, '请输入邮箱地址', '請輸入郵箱地址', 'your@email.com')}
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-[var(--color-text-secondary)] mb-2">
-            {t('phone')}
-          </label>
-          <input
-            type="tel"
-            className="form-input"
-            value={form.phone}
-            onChange={(e) => set('phone', e.target.value)}
-            placeholder={zhOrEn(locale, '请输入联系电话', '請輸入聯繫電話', 'Phone number')}
           />
         </div>
 
@@ -173,9 +146,9 @@ export default function ContactForm() {
             onChange={(e) => set('message', e.target.value)}
             placeholder={zhOrEn(
               locale,
-              '请描述您的具体需求，如款式、材质、目标价格等，我们会尽快给您回复...',
-              '請描述您的具體需求，如款式、材質、目標價格等，我們會盡快給您回覆...',
-              'Please describe your requirements, e.g. styles, materials, target price, etc. We will get back to you soon...',
+              '请说明款式、材质、数量和交期，我们会在 24 小时内回复...',
+              '請說明款式、材質、數量和交期，我們會在 24 小時內回覆...',
+              'Tell us the style, material, quantity and delivery date — we reply within 24 hours...',
             )}
           />
         </div>

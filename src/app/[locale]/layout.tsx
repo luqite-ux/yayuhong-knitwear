@@ -17,6 +17,7 @@ import ChinaGeoFooter from '@/components/china/ChinaGeoFooter';
 import Ga4Script from '@/components/Ga4Script';
 import SiteUrlNormalizer from '@/components/SiteUrlNormalizer';
 import AttributionCapture from '@/components/AttributionCapture';
+import WhatsAppFloat from '@/components/WhatsAppFloat';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -234,6 +235,7 @@ export default async function LocaleLayout({
           <main className="flex-1">{children}</main>
           {isChina ? <ChinaFooter /> : <Footer />}
           {isChina && <ChinaGeoFooter />}
+          {!isChina && <WhatsAppFloat />}
         </NextIntlClientProvider>
       </body>
     </html>

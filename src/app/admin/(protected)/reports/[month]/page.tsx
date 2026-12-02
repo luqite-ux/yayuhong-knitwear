@@ -46,6 +46,24 @@ export default async function ReportDetailPage({
     order by job, status
   `) as { job: string; status: string; count: number }[];
 
+  const inquiryTotals = (deepParseJson(await sql`
+    select
+      count(*)::int as total,
+      count(*) filter (where status = 'new')::int as unread
+    from inquiries
+    where created_at >= ${`${month}-01`}::date
+      and created_at < (${`${month}-01`}::date + interval '1 month')
+  `) as { total: number; unread: number }[])[0] ?? { total: 0, unread: 0 };
+
+  const inquiriesBySource = deepParseJson(await sql`
+    select coalesce(nullif(utm_source, ''), 'direct') as source, count(*)::int as count
+    from inquiries
+    where created_at >= ${`${month}-01`}::date
+      and created_at < (${`${month}-01`}::date + interval '1 month')
+    group by 1
+    order by 2 desc
+  `) as { source: string; count: number }[];
+
   const stats = [
     { label: 'GSC 展示', value: s.totalImpressions },
     { label: 'GSC 点击', value: s.totalClicks },
@@ -103,6 +121,43 @@ export default async function ReportDetailPage({
             </tbody>
           </table>
         )}
+      </div>
+
+      <div className="admin-card mt-6">
+        <div className="flex items-baseline gap-6 mb-4">
+          <h2 className="font-semibold text-gray-900">询盘转化</h2>
+          <span className="text-sm text-gray-600">
+            本月询盘 <strong className="text-gray-900">{inquiryTotals.total}</strong> 条，
+            其中待跟进 <strong className="text-amber-600">{inquiryTotals.unread}</strong> 条
+          </span>
+        </div>
+        {inquiriesBySource.length === 0 ? (
+          <p className="text-sm text-gray-400">本月没有询盘记录。</p>
+        ) : (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200 text-left text-gray-500">
+                <th className="py-2 px-3">来源（utm_source）</th>
+                <th className="py-2 px-3">询盘数</th>
+                <th className="py-2 px-3">占比</th>
+              </tr>
+            </thead>
+            <tbody>
+              {inquiriesBySource.map((s) => (
+                <tr key={s.source} className="border-b border-gray-100">
+                  <td className="py-2 px-3 text-gray-700">{s.source}</td>
+                  <td className="py-2 px-3 text-gray-600">{s.count}</td>
+                  <td className="py-2 px-3 text-gray-600">
+                    {inquiryTotals.total > 0 ? Math.round((s.count / inquiryTotals.total) * 100) : 0}%
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <p className="text-xs text-gray-400 mt-3">
+          来源取询盘提交时的 utm_source；没有 UTM 标记的记为 direct。
+        </p>
       </div>
     </div>
   );
