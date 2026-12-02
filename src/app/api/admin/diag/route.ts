@@ -6,7 +6,9 @@ export const dynamic = 'force-dynamic';
 /** 临时诊断：查 GA4 / GSC 同步状态 + 最新数据日期 */
 export async function GET() {
   const jobs = await sql`
-    select job, status, started_at, finished_at, summary, error
+    select job, status, started_at, finished_at,
+           summary::text as summary_text,
+           error
     from job_runs
     where job in ('ga4_sync', 'gsc_sync')
     order by started_at desc limit 10
