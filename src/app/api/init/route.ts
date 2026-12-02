@@ -71,7 +71,7 @@ create table if not exists seo_config (
   brand_voice text,
   writing_locale text not null default 'en',
   target_locales text[] not null default '{en,ru,zh}',
-  monthly_articles int not null default 4 check (monthly_articles between 0 and 20),
+  monthly_articles int not null default 4 check (monthly_articles between 0 and 60),
   publish_mode text not null default 'auto' check (publish_mode in ('auto','review')),
   style_quota jsonb not null default '{"technical":1,"buying_guide":1,"application":1,"trend":1}'::jsonb,
   geo_monthly_budget_usd numeric(10,2) not null default 0,

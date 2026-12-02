@@ -32,8 +32,8 @@ export async function POST(req: NextRequest) {
 
     if (body.monthly_articles !== undefined) {
       const n = Number(body.monthly_articles);
-      if (!Number.isInteger(n) || n < 0 || n > 20) {
-        return NextResponse.json({ error: 'monthly_articles 必须是 0-20 的整数' }, { status: 400 });
+      if (!Number.isInteger(n) || n < 0 || n > 60) {
+        return NextResponse.json({ error: 'monthly_articles 必须是 0-60 的整数' }, { status: 400 });
       }
       await sql`update seo_config set monthly_articles = ${n}, updated_at = now()`;
     }
